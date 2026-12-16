@@ -325,6 +325,65 @@ app.post('/api/process-paypal-payment', async (req, res) => {
   }
 });
 
+// API Endpoint: Farm Market grocery order
+// Prices, promo codes and delivery fees are recomputed here from the catalog;
+// the browser only sends product ids and quantities.
+const catalog = require('./js/products.js');
+
+app.post('/api/create-order', async (req, res) => {
+  const { items, promo, fulfilment, payment, customer = {} } = req.body || {};
+  const totals = catalog.computeTotals(Array.isArray(items) ? items : [], { promo, fulfilment });
+
+  if (!totals.lines.length) {
+    return res.status(400).json({ success: false, error: 'Your basket is empty' });
+  }
+  const name = String(customer.name || '').trim().slice(0, 100);
+  const email = String(customer.email || '').trim().slice(0, 200);
+  const phone = String(customer.phone || '').replace(/[^\d+]/g, '').slice(0, 20);
+  if (name.length < 2 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || phone.replace(/\D/g, '').length < 10) {
+    return res.status(400).json({ success: false, error: 'Please provide your name, email and phone number' });
+  }
+  if (totals.fulfilment === 'delivery' && (!customer.address || !customer.postal)) {
+    return res.status(400).json({ success: false, error: 'Please provide a delivery address' });
+  }
+
+  const orderId = 'TF-' + Date.now().toString(36).toUpperCase().slice(-6) + crypto.randomBytes(2).toString('hex').toUpperCase();
+  const origin = `${req.protocol}://${req.get('host')}`;
+  console.log(`[Market Order] ${orderId} • ${totals.itemCount} items • CAD $${totals.total.toFixed(2)} • ${totals.fulfilment} • ${payment === 'online' ? 'online' : 'in person'}`);
+
+  try {
+    if (payment === 'online' && stripe) {
+      const ratio = totals.subtotal > 0 ? (totals.subtotal - totals.discount) / totals.subtotal : 1;
+      const line_items = totals.lines.map(l => ({
+        price_data: {
+          currency: 'cad',
+          product_data: { name: `${l.name} (${l.unit})` },
+          unit_amount: Math.round(l.price * ratio * 100)
+        },
+        quantity: l.qty
+      }));
+      if (totals.shipping) {
+        line_items.push({ price_data: { currency: 'cad', product_data: { name: 'Local delivery' }, unit_amount: Math.round(totals.shipping * 100) }, quantity: 1 });
+      }
+      const session = await stripe.checkout.sessions.create({
+        payment_method_types: ['card'],
+        mode: 'payment',
+        line_items,
+        customer_email: email,
+        metadata: { orderId, fulfilment: totals.fulfilment, slot: String(customer.slot || '').slice(0, 100) },
+        success_url: `${origin}/shop?order=${orderId}`,
+        cancel_url: `${origin}/shop`
+      });
+      return res.json({ success: true, orderId, totals, url: session.url });
+    }
+
+    return res.json({ success: true, orderId, totals, demoMode: payment === 'online' && !stripe });
+  } catch (err) {
+    console.error('Error creating market order:', err);
+    res.status(500).json({ success: false, error: 'Could not create order' });
+  }
+});
+
 // Route Clean URL Mappings
 app.get('/shop', (req, res) => {
   res.sendFile(path.join(__dirname, 'shop', 'index.html'));
