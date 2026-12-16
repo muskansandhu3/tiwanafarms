@@ -18,6 +18,7 @@
   <!-- Favicon & Styling -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌾</text></svg>">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/home-shop.css">
 
   <!-- Schema.org LocalBusiness Structured Data -->
   <script type="application/ld+json">
@@ -68,11 +69,11 @@
   <!-- 0. Live Announcement Bar -->
   <div class="announcement-bar">
     <div>
-      <span class="status-dot"></span> <strong>LIMITED INTRODUCTORY OFFER</strong> — The Great Canadian Kitchen Garden™ — $16.99 CAD
+      <span class="status-dot"></span> <strong>NOW ONLINE</strong> — Shop 80+ farm-fresh vegetables, saag, dairy, eggs &amp; meats • Free delivery over $75
     </div>
     <span style="opacity:0.35;">|</span>
     <div>
-      <a href="/shop/kitchen-garden-guide" style="color:var(--color-brass-accent); font-weight:700; text-decoration:underline;">GET THE GUIDE →</a>
+      <a href="/shop" style="color:var(--color-brass-accent); font-weight:700; text-decoration:underline;">SHOP THE MARKET →</a>
     </div>
   </div>
 
@@ -88,7 +89,7 @@
         <ul class="nav-links">
           <li><a href="/">Home</a></li>
           <li><a href="#story">Our Story</a></li>
-          <li><a href="/shop">Shop</a></li>
+          <li><a href="/shop" style="color:var(--color-brass-gold);font-weight:700;">Shop Market</a></li>
           <li><a href="/shop/kitchen-garden-guide">Kitchen Garden Guide</a></li>
           <li><a href="#recipes">Farm Journal</a></li>
           <li><a href="#visit">Visit</a></li>
@@ -96,6 +97,10 @@
       </nav>
 
       <div class="nav-actions">
+        <a href="/shop?cart=open" class="hs-cart-btn" aria-label="View basket">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span class="hs-cart-label">$0.00</span><span class="hs-cart-count">0</span>
+        </a>
         <a href="/donate" class="nav-donate-btn">DONATE</a>
         <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Navigation">☰</button>
       </div>
@@ -117,11 +122,56 @@
       <p class="hero-subtitle">Rooted in Surrey, Tiwana Farms brings together local farming, premium food, and generations of agricultural tradition in the Fraser Valley.</p>
       
       <div class="hero-ctas">
-        <a href="#offerings" class="btn btn-primary">Explore Tiwana Farms</a>
+        <a href="#farm-market" class="btn btn-primary">Shop Fresh From the Farm</a>
         <a href="#visit" class="btn btn-secondary">Visit the Farm Market</a>
       </div>
     </div>
   </section>
+  <!-- 1.2 SHOP THE FARM MARKET -->
+  <section class="hs-section" id="farm-market">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-subtitle">Online Farm Market</span>
+        <h2>Shop Fresh From Tiwana Farms</h2>
+        <p><span id="hsTotalCount">80+</span> farm-fresh products — vegetables, saag, milk, dahi, paneer, eggs and meats. Pick up at the farm or get it delivered.</p>
+      </div>
+
+      <div class="hs-promos">
+        <a class="hs-promo" href="/shop#cat-greens" style="background-image:url('assets/images/user_saag.jpg')">
+          <span class="k">Saag Season</span>
+          <h3>20% off Sarson, Palak &amp; Methi</h3>
+          <span class="code">CODE: SAAG20</span>
+        </a>
+        <a class="hs-promo" href="/shop#cat-specials" style="background-image:url('assets/images/products/paneer.jpg')">
+          <span class="k">Combo Deal</span>
+          <h3>Dairy Trio $19.99</h3>
+          <p>Whole milk 4 L + Dahi 1.5 kg + Malai Paneer</p>
+        </a>
+        <a class="hs-promo" href="/shop" style="background-image:url('assets/images/tiwana_farm_harvest_1789220741305.jpg')">
+          <span class="k">First Order</span>
+          <h3>10% off + free delivery over $75</h3>
+          <span class="code">CODE: FRESH10</span>
+        </a>
+      </div>
+
+      <div class="hs-cats" id="hsCats"></div>
+
+      <div class="hs-tabs" id="hsTabs"></div>
+      <div class="hs-rail-wrap">
+        <button class="hs-arrow prev" id="hsPrev" aria-label="Scroll left">‹</button>
+        <div class="hs-rail" id="hsRail"></div>
+        <button class="hs-arrow next" id="hsNext" aria-label="Scroll right">›</button>
+      </div>
+
+      <div class="hs-cta">
+        <a href="/shop" class="btn btn-primary">Shop All Products</a>
+        <a href="/shop#cat-vegetables" class="btn btn-outline-dark" id="hsShopCat">See all deals</a>
+        <a href="/shop#in-store-prices" class="btn btn-outline-dark">In-Store Price List</a>
+      </div>
+    </div>
+  </section>
+  <div class="hs-toast" id="hsToast"></div>
+
   <!-- 1.5 FEATURED DIGITAL PRODUCT SALES SECTION -->
   <section class="digital-product-hero" id="kitchen-guide">
     <div class="container">
@@ -749,6 +799,8 @@
     </div>
   </div>
 
+  <script src="js/products.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/home-shop.js"></script>
 </body>
 </html>

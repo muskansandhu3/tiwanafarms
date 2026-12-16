@@ -376,4 +376,11 @@
   initHero();
   initCountdown();
   bind();
+
+  // Deep links from the home page: /shop#cat-greens, /shop?cart=open
+  if (location.hash) {
+    const target = document.querySelector(location.hash);
+    if (target) requestAnimationFrame(() => window.scrollTo({ top: target.getBoundingClientRect().top + scrollY - 170, behavior: 'instant' }));
+  }
+  if (new URLSearchParams(location.search).get('cart') === 'open') openCart();
 })();
